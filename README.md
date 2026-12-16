@@ -31,7 +31,7 @@ These results are from the original notebook run; they have not been independent
 - `START_APP.bat` – optional Windows launcher
 - `.gitignore` – excludes local files and model/data files
 
-## Running locally
+## Online preview\nThe Vercel interface is available as a preview without the trained model. Prediction is disabled until model distribution rights can be verified. The original local workflow below is unchanged.\n\n## Running locally
 I developed the project using Python 3.12. Install the dependencies in a compatible environment:
 
 ```bash
