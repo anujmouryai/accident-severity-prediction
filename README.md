@@ -31,7 +31,25 @@ These results are from the original notebook run; they have not been independent
 - `START_APP.bat` – optional Windows launcher
 - `.gitignore` – excludes local files and model/data files
 
-## Online preview\nThe Vercel interface is available as a preview without the trained model. Prediction is disabled until model distribution rights can be verified. The original local workflow below is unchanged.\n\n## Running locally
+## Live demo and prediction API
+
+- [Live web application](https://accident-severity-prediction-gamma.vercel.app/)
+- [Prediction API documentation](https://accident-severity-prediction-gamma.vercel.app/api/predict)
+
+The original trained model is configured privately on the server. The dataset was provided by my teacher, who confirmed permission to use it for this project. Its original source and redistribution license remain unverified, so I have not published the dataset or the serialized model file.
+
+The Flask API accepts POST requests with a JSON object containing exactly eight named features. GET without parameters lists the feature names and accepted values. GET with all eight query parameters also performs a prediction. Invalid inputs return HTTP 400.
+
+```python
+import requests
+
+url = "https://accident-severity-prediction-gamma.vercel.app/api/predict"
+schema = requests.get(url).json()
+inputs = {name: values[0] for name, values in schema["allowed_values"].items()}
+print(requests.post(url, json=inputs).json())
+```
+
+## Running locally
 I developed the project using Python 3.12. Install the dependencies in a compatible environment:
 
 ```bash
@@ -44,7 +62,7 @@ The dataset (`road.csv`) and saved trained model (`model.pkl`) are **not include
 python app.py
 ```
 
-Open the local address printed by Flask (usually `http://127.0.0.1:5000/`). The application cannot make predictions without `model.pkl`.
+Open the local address printed by Flask (usually `http://127.0.0.1:5000/`). For local predictions, keep your own trusted `model.pkl` in the project folder.
 
 ## Limitations
 This is an educational project for classifying recorded accidents, not forecasting future crashes. It must not be used for emergency, medical or road-safety decisions. I have not verified the dataset's provenance or how well the model generalizes to other data.
