@@ -38,7 +38,7 @@ I developed the project using Python 3.12. Install the dependencies in a compati
 python -m pip install -r requirements.txt
 ```
 
-The dataset (`road.csv`) and saved trained model (`model.pkl`) are **not included in this public repository** because their redistribution permissions have not been verified. With an authorized copy of `road.csv`, run the notebook to generate `model.pkl`, then start Flask:
+The dataset (`road.csv`) and saved trained model (`model.pkl`) are **not included in this public repository** to keep the raw data and trained model private; the original source and redistribution license are unverified. With an authorized copy of `road.csv`, run the notebook to generate `model.pkl`, then start Flask:
 
 ```bash
 python app.py

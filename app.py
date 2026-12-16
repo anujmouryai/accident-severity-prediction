@@ -1,13 +1,23 @@
 from pathlib import Path
+import base64
+import io
+import os
 import joblib
 import pandas as pd
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024
 
 # Load only the trusted model created by our own notebook.
 model_path = Path(__file__).with_name('model.pkl')
-model_data = joblib.load(model_path) if model_path.is_file() else None
+# Keep the serialized model outside the public repository in production.
+if model_path.is_file():
+    model_data = joblib.load(model_path)
+elif os.environ.get('ACCIDENT_MODEL_B64'):
+    model_data = joblib.load(io.BytesIO(base64.b64decode(os.environ['ACCIDENT_MODEL_B64'], validate=True)))
+else:
+    model_data = None
 model = model_data['model'] if model_data else None
 preprocessor = model_data['preprocessor'] if model_data else None
 
@@ -39,7 +49,7 @@ for col in display_order:
 
 def predict_severity(form):
     if model_data is None:
-        raise ValueError("Model unavailable; prediction is disabled until redistribution rights are verified.")
+        raise ValueError("Model unavailable; server configuration required.")
     row = {}
 
     for col in features:
@@ -78,6 +88,37 @@ def home():
         error=error,
         model_available=model_data is not None
     )
+
+
+@app.route('/api/predict', methods=['GET', 'POST'])
+def api_predict():
+    # GET without parameters describes the API; GET with parameters and
+    # POST with JSON both use the same validated prediction function.
+    if request.method == 'GET' and not request.args:
+        return jsonify({
+            'endpoint': '/api/predict',
+            'method': 'POST',
+            'content_type': 'application/json',
+            'model_available': model_data is not None,
+            'required_features': features,
+            'allowed_values': {c: list(choices[c]) for c in features}
+        })
+    if model_data is None:
+        return jsonify(error='Model unavailable'), 503
+
+    data = request.get_json(silent=True) if request.method == 'POST' else request.args.to_dict()
+    if not isinstance(data, dict):
+        return jsonify(error='Provide a JSON object with all eight features'), 400
+    if set(data) != set(features):
+        return jsonify(error='Exactly eight named features are required', required_features=features), 400
+    if any(not isinstance(v, (str, int, float)) or isinstance(v, bool) for v in data.values()):
+        return jsonify(error='Feature values must be strings or numbers'), 400
+    try:
+        result = predict_severity({key: str(value) for key, value in data.items()})
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    return jsonify(predicted_severity=str(result))
 
 
 if __name__ == '__main__':

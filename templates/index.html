@@ -213,8 +213,8 @@ a:focus-visible, button:focus-visible, .result-panel:focus-visible { outline: 3p
                     {% if not model_available %}
                         <div class="result-state state-ready" role="status">
                             <div class="result-orbit" aria-hidden="true"><span>!</span></div>
-                            <h3>Preview only</h3>
-                            <p>Model distribution permission is not verified. Prediction is currently disabled.</p>
+                            <h3>Model unavailable</h3>
+                            <p>The model is not configured on this server. Prediction is currently disabled.</p>
                         </div>
                     {% elif error %}
                         <div class="result-state state-error" role="alert">
